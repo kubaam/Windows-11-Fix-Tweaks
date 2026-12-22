@@ -1,152 +1,95 @@
-# Windows 10/11 Ultimate Optimizer & Hardener
+# Windows 11 Fix & Tweaks
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg?logo=windows)](https://github.com/kubaam/Windows-11-Fix-Tweaks)
+One batch file that repairs, tweaks, debloats and hardens Windows 10 and 11 from a text menu, for home users and technicians who want to read a script before they run it.
+
+[![License: MIT](https://img.shields.io/github/license/kubaam/Windows-11-Fix-Tweaks)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/kubaam/Windows-11-Fix-Tweaks)](https://github.com/kubaam/Windows-11-Fix-Tweaks/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/kubaam/Windows-11-Fix-Tweaks)](https://github.com/kubaam/Windows-11-Fix-Tweaks/releases/latest)
 [![CI](https://github.com/kubaam/Windows-11-Fix-Tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/kubaam/Windows-11-Fix-Tweaks/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kubaam/Windows-11-Fix-Tweaks/badge)](https://securityscorecards.dev/viewer/?repo=github.com/kubaam/Windows-11-Fix-Tweaks)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Security Policy](https://img.shields.io/badge/Security-Policy-informational.svg)](SECURITY.md)
 
-> Safe-by-default, audited, and reversible maintenance and privacy-hardening framework for Windows 10 & 11 environments.
+It runs system file repair (DISM and SFC), resets Windows Update, turns off telemetry and Start menu web search, and removes preinstalled apps. It uses only tools that ship with Windows and writes a log of what it ran.
 
-A transparent, single-file administrative utility that unifies **system integrity repairs** (SFC / DISM), **Windows Update servicing resets**, **Microsoft Store repairs**, **telemetry & privacy hardening**, **performance optimizations**, and **safe debloating** behind an interactive menu and automated execution flags.
+> **Before you start:** this script changes registry values, services and boot settings. Say **Y** to the restore point and the registry backup it offers at launch, and try it on a non-critical PC first. See [What changes and how to undo it](#what-changes-and-how-to-undo-it).
 
-Every action is logged in real-time, every modified registry key is backed up before mutation, and boot-critical tweaks feature one-click rollbacks.
+## Quick start
 
----
+1. Download [`Win11_AllInOneTweaks.bat`](https://github.com/kubaam/Windows-11-Fix-Tweaks/releases/latest/download/Win11_AllInOneTweaks.bat) from the latest release.
+2. Right-click it and choose **Run as administrator**.
+3. Answer **Y** to the System Restore Point and to the full registry backup.
+4. Pick a menu number. In most sections you then choose **I** to confirm changes one by one or **A** to apply them all.
+5. Reboot (option 18) when you are done.
 
-## Table of Contents
+Or, from PowerShell, download the current `main` version and open it elevated:
 
-- [Ecosystem Reach & Impact](#ecosystem-reach--impact)
-- [Architecture & Safety Guarantees](#architecture--safety-guarantees)
-- [Highlights](#highlights)
-- [Requirements](#requirements)
-- [Quick Start](#quick-start)
-- [Menu Overview](#menu-overview)
-- [Safety Mechanisms](#safety-mechanisms)
-- [Security & Compliance](#security--compliance)
-- [Contributing](#contributing)
-- [License](#license)
-
----
-
-## Ecosystem Reach & Impact
-
-Unlike opaque compiled executables that bundle unwanted dependencies or apply undocumented destructive hacks, `Windows-11-Fix-Tweaks` is 100% plain text, inspectable, and reproducible:
-
-- **Active User Base:** Over **1,200 unique monthly visitors** and **2,000+ page views/month** directly tracked via GitHub traffic telemetry, with steady organic clone adoption across technician and lab environments.
-- **Transparent Auditing:** Every command utilizes native Windows binaries (`dism.exe`, `sfc.exe`, `reg.exe`, `bcdedit.exe`, `powershell.exe`). Zero external third-party binaries or network payloads.
-- **Critical Gap Filled:** Provides system administrators, technicians, and everyday users with an enterprise-conscious, safe debloating and telemetry-disabling script that guarantees zero unrecoverable states.
-
----
-
-## Architecture & Safety Guarantees
-
-```
-[ Elevated Launch (Run as Admin) ]
-              │
-              ▼
-[ OS Build & Architecture Detection (19041+ / 22000+) ]
-              │
-              ▼
-[ Pre-Flight Snapshots: System Restore Point & Full Hive Backup ]
-              │
-              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                 Execution Engine (SafeRegAdd)               │
-│  1. Check existing registry key value                       │
-│  2. Export target key snapshot to %TEMP%\W_Tweaks_Backups   │
-│  3. Apply vetted configuration                              │
-│  4. Log exit codes and timestamps to %TEMP%\W_Tweaks_*.log  │
-└─────────────────────────────────────────────────────────────┘
-              │
-              ▼
-[ Non-Destructive Reversals & Verification (DISM / SFC / BCD) ]
-```
-
----
-
-## Highlights
-
-- **Interactive or Automated** — Choose menu option `1` ("Apply ALL") for automated deployment, or inspect individual tweaks with current-value previews and manual confirmations.
-- **Isolated Timestamped Logs** — Every operation, command string, and error code is logged to `%TEMP%\W_Tweaks_<random>.log`.
-- **Atomic Registry Rollback Staging** — Modified keys are automatically exported to `%TEMP%\W_Tweaks_Backups` prior to writing new values.
-- **One-Click Restore Point** — Prompts for a Windows System Restore Point and full registry hive backup (`Documents\RegistryBackup_<timestamp>`) on start.
-- **OS-Gated Tweaks** — Build detection prevents Windows 11-only tweaks (e.g. `WaitForIdleState`) from running on Windows 10 kernels.
-- **Reversible Boot Configuration** — Built-in restore routine to undo BCDEdit changes immediately.
-
----
-
-## Requirements
-
-- **Operating System:** Windows 10 (version 21H2+ / build 19041+) or Windows 11 (22H2 / 23H2 / 24H2).
-- **Privileges:** Administrator elevation (verified on launch).
-- **Shell:** Windows Command Prompt with PowerShell 5.1+ (installed by default on Windows).
-
----
-
-## Quick Start
-
-### Standard Run
-1. Download or clone this repository.
-2. Right-click `Win11_AllInOneTweaks.bat` and select **Run as administrator**.
-3. Accept the prompts to create a System Restore Point.
-4. Select `1` to apply recommended defaults, or pick individual modules.
-5. Reboot when prompted to finalize kernel and service configurations.
-
-### PowerShell Automation One-Liner (Admin)
 ```powershell
 irm https://raw.githubusercontent.com/kubaam/Windows-11-Fix-Tweaks/main/Win11_AllInOneTweaks.bat -OutFile "$env:TEMP\Win11_Tweaks.bat"; Start-Process cmd -ArgumentList "/c `"$env:TEMP\Win11_Tweaks.bat`"" -Verb RunAs
 ```
 
----
+**Option 1 applies everything without asking again.** It also uninstalls OneDrive, turns off hibernation and the notification center, and resets the network stack, which clears static IP settings. If you want to keep any of those, run sections 5, 6, 7, 9 and 10 one at a time instead.
 
-## Menu Overview
+## Menu
 
-| # | Module | Operations Executed |
+| # | Section | What it does |
 |---|---|---|
-| **1** | **Apply ALL Recommended** | Runs sections 5, 6, 7, 9, 10, 11, 12 in sequence non-interactively. |
-| **2** | **System Integrity: DISM + SFC** | Executes `dism /restorehealth` followed by `sfc /scannow` system image repair. |
-| **3** | **Reset Windows Update** | Stops update services, clears corrupted `SoftwareDistribution` and `catroot2`, and restarts services. |
-| **4** | **Repair Microsoft Store** | Clears Store cache and re-registers standard UWP application packages. |
-| **5** | **Performance Tweaks** | Optimizes process startup delays, service kill timeouts, and scheduler responsiveness. |
-| **6** | **Visual Effects & UI** | Applies best-performance UI profile while preserving font smoothing and UI clarity. |
-| **7** | **Privacy & Hardening** | Disables diagnostic telemetry (`DiagTrack`), Cortana, Bing search in Start, and advertising ID. |
-| **8** | **Curated Debloat** | Safely removes preinstalled third-party trialware and redundant provisioned packages. |
-| **9** | **Explorer & Shell Settings** | Opens File Explorer to "This PC", disables consumer feature suggestions. |
-| **10** | **Advanced System & Network** | Network throttling adjustments, MMCSS optimization, and optional timer tuning. |
-| **11** | **Network Stack Reset** | Flushes DNS cache, resets Winsock catalog, and reinitializes TCP/IP stack. |
-| **12** | **Power & Footprint Tweaks** | Configures Ultimate Performance plan, disables hibernation file if requested. |
-| **13** | **Optional Utilities** | Toggles GodMode folder, hides redundant navigation pane entries, error reporting controls. |
-| **14** | **Maintenance Tools** | Cleanup temp caches, event logs, and complete network refresh. |
-| **15** | **Revert BCDEdit Timers** | Restores default boot configuration data values. |
-| **16** | **Create Restore Point** | Triggers an immediate VSS system checkpoint. |
-| **17** | **Full Registry Backup** | Exports HKCR, HKCU, HKLM, HKU, HKCC to an on-disk backup folder. |
-| **18** | **Reboot System** | Orderly 5-second countdown system restart. |
-| **19** | **Exit** | Flushes audit log and closes cleanly. |
+| 1 | Apply ALL recommended | Runs 5, 6, 7, 9, 10, 11 and 12 without prompts |
+| 2 | System integrity | `DISM /ScanHealth`, `/CheckHealth`, `/RestoreHealth`, then `sfc /scannow` |
+| 3 | Reset Windows Update | Stops the update services, renames `SoftwareDistribution` and `catroot2`, starts the services again |
+| 4 | Repair Microsoft Store | Meant to re-register the Store and built-in apps; [currently broken](#known-issues) |
+| 5 | Performance | Startup delay off, shorter shutdown timeouts, faster menus, multimedia and network throttling values, optional boot timer change |
+| 6 | Visual effects | "Best performance" profile, optional `UserPreferencesMask` |
+| 7 | Privacy and hardening | Turns off telemetry (policy), Cortana, web and Bing search, location, tips and suggested apps; disables the `DiagTrack` and `dmwappushservice` services |
+| 8 | Remove preinstalled apps | Removes apps for all users, including Xbox, Phone Link, Bing apps, Office Hub, People, Solitaire, Skype, Get Help, Media Player and Movies & TV |
+| 9 | Explorer | Opens to This PC, consumer features off |
+| 10 | Advanced | TSC sync policy, classic F8 boot menu, graphics preemption off, large system cache, MMCSS service off, foreground priority, `TcpAckFrequency` per network interface |
+| 11 | Network reset | TCP/IP and Winsock reset, DNS flush, IP release and renew |
+| 12 | Additional | Hibernation off, Ultimate Performance plan, OneDrive uninstall, notification center off; asks about IPv6, search indexing, temp files and event logs only in **I** mode |
+| 13 | Optional extras | GodMode folder, error reporting off, AutoPlay off, Sticky/Filter/Toggle Keys popups off, fewer Explorer sidebar entries |
+| 14 | Maintenance | Clear temp files and Prefetch, or reset the network stack |
+| 15 | Revert boot timers | Deletes the four `bcdedit` timer values |
+| 16 / 17 | Backups | System Restore Point / full registry export |
+| 18 / 19 | Reboot / Exit | Reboots after 5 seconds / closes the script |
 
----
+## What changes and how to undo it
 
-## Safety Mechanisms
+The broadest undo is the restore point: press Win+R, run `rstrui`, and pick `W_Optimizer_Restore`. For single changes, use an elevated Command Prompt:
 
-1. **Elevation Barrier:** Fails immediately with instructions if launched without administrator rights.
-2. **SafeRegAdd Engine:** Automatically exports every registry branch before applying edits:
-   ```cmd
-   call :SafeRegAdd "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" "AllowTelemetry" "REG_DWORD" "0"
-   ```
-3. **Auditable Plain Text:** No encrypted routines or binary payloads; all logic is human-readable.
-4. **Isolated Logging:** Log path is shown in the banner and recorded upon script exit.
+| Change (menu option) | Undo |
+|---|---|
+| Registry values set by most tweaks | Import the matching `.reg` file from `%TEMP%\W_Tweaks_Backups`. This restores old values but does not delete values the script added |
+| Boot timers (5, 10) | Menu option 15 |
+| Classic F8 boot menu (10) | `bcdedit /set bootmenupolicy standard` |
+| Telemetry services (7) | `sc config DiagTrack start= auto` and `sc config dmwappushservice start= demand` |
+| MMCSS service (10) | `reg add "HKLM\SYSTEM\CurrentControlSet\Services\MMCSS" /v Start /t REG_DWORD /d 2 /f`, then reboot |
+| `TcpAckFrequency` (10) | Not backed up per key. Delete the value under each `Tcpip\Parameters\Interfaces` subkey |
+| Hibernation, power plan (12) | `powercfg /h on` and `powercfg /setactive SCHEME_BALANCED` |
+| Search indexing (12) | `sc config WSearch start= delayed-auto` |
+| OneDrive (12), removed apps (8) | Reinstall from Microsoft or the Microsoft Store |
+| Deleted temp files and event logs (12, 14) | Cannot be undone |
 
----
+**Copy the backups somewhere safe.** `%TEMP%\W_Tweaks_Backups` is inside the temp folder, so the script's own temp cleanup (12 and 14) deletes the files in it. The full backup from option 17 goes to `Documents\RegistryBackup_<timestamp>` and is not affected.
 
-## Security & Compliance
+## How it works
 
-- **Vulnerability Reporting:** See [SECURITY.md](SECURITY.md) for supported versions and private disclosure instructions.
-- **Code of Conduct:** See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- **Contributing Standards:** See [CONTRIBUTING.md](CONTRIBUTING.md).
+Most registry changes go through one routine, `SafeRegAdd`. It shows the current value, asks first in **I** mode, exports the key to a `.reg` file, writes the new value and logs the result. Services, boot settings and network commands are run directly and logged. The log path, `%TEMP%\W_Tweaks_<random>.log`, is shown at launch.
 
----
+## Requirements
+
+- Windows 10 (build 19041 or later) or Windows 11 22H2 or later; see [SECURITY.md](SECURITY.md). The script does not block older builds.
+- An administrator account. The script stops if it is not elevated.
+
+## Known issues
+
+- **Option 4 closes the script** without repairing the Store, because of a quoting error. Run `wsreset.exe`, or repair Microsoft Store from Windows Settings, instead.
+- **Option 3 needs mode A.** In **I** mode most of the service commands receive a stray `^`, so the update folders can stay locked.
+- Option 10 turns off MMCSS, the service that uses the multimedia and game values set by option 5.
+- On Home and Pro editions, Windows treats the telemetry policy value `0` as "required data only", not fully off.
+- Removed apps can come back after a Windows feature update.
+- CI only checks that the script exists and is not truncated. It does not run the tweaks.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)
