@@ -34,7 +34,7 @@ irm https://raw.githubusercontent.com/kubaam/Windows-11-Fix-Tweaks/main/Win11_Al
 | 1 | Apply ALL recommended | Runs 5, 6, 7, 9, 10, 11 and 12 without prompts |
 | 2 | System integrity | `DISM /ScanHealth`, `/CheckHealth`, `/RestoreHealth`, then `sfc /scannow` |
 | 3 | Reset Windows Update | Stops the update services, renames `SoftwareDistribution` and `catroot2`, starts the services again |
-| 4 | Repair Microsoft Store | Meant to re-register the Store and built-in apps; [currently broken](#known-issues) |
+| 4 | Repair Microsoft Store | Re-registers the Store, then all built-in apps for all users |
 | 5 | Performance | Startup delay off, shorter shutdown timeouts, faster menus, multimedia and network throttling values, optional boot timer change |
 | 6 | Visual effects | "Best performance" profile, optional `UserPreferencesMask` |
 | 7 | Privacy and hardening | Turns off telemetry (policy), Cortana, web and Bing search, location, tips and suggested apps; disables the `DiagTrack` and `dmwappushservice` services |
@@ -55,7 +55,7 @@ The broadest undo is the restore point: press Win+R, run `rstrui`, and pick `W_O
 
 | Change (menu option) | Undo |
 |---|---|
-| Registry values set by most tweaks | Import the matching `.reg` file from `%TEMP%\W_Tweaks_Backups`. This restores old values but does not delete values the script added |
+| Registry values set by most tweaks | Import the matching `.reg` file from `%USERPROFILE%\Documents\W_Tweaks_Backups`. This restores old values but does not delete values the script added |
 | Boot timers (5, 10) | Menu option 15 |
 | Classic F8 boot menu (10) | `bcdedit /set bootmenupolicy standard` |
 | Telemetry services (7) | `sc config DiagTrack start= auto` and `sc config dmwappushservice start= demand` |
@@ -66,7 +66,7 @@ The broadest undo is the restore point: press Win+R, run `rstrui`, and pick `W_O
 | OneDrive (12), removed apps (8) | Reinstall from Microsoft or the Microsoft Store |
 | Deleted temp files and event logs (12, 14) | Cannot be undone |
 
-**Copy the backups somewhere safe.** `%TEMP%\W_Tweaks_Backups` is inside the temp folder, so the script's own temp cleanup (12 and 14) deletes the files in it. The full backup from option 17 goes to `Documents\RegistryBackup_<timestamp>` and is not affected.
+Per-value backups are in `Documents\W_Tweaks_Backups`, and the full backup from option 17 goes to `Documents\RegistryBackup_<timestamp>`. Versions before 2.4.1 kept the per-value backups in `%TEMP%`, where the temp cleanup deleted them.
 
 ## How it works
 
@@ -79,12 +79,10 @@ Most registry changes go through one routine, `SafeRegAdd`. It shows the current
 
 ## Known issues
 
-- **Option 4 closes the script** without repairing the Store, because of a quoting error. Run `wsreset.exe`, or repair Microsoft Store from Windows Settings, instead.
-- **Option 3 needs mode A.** In **I** mode most of the service commands receive a stray `^`, so the update folders can stay locked.
 - Option 10 turns off MMCSS, the service that uses the multimedia and game values set by option 5.
 - On Home and Pro editions, Windows treats the telemetry policy value `0` as "required data only", not fully off.
 - Removed apps can come back after a Windows feature update.
-- CI only checks that the script exists and is not truncated. It does not run the tweaks.
+- CI tests the command helpers with harmless commands. It does not run the tweaks.
 
 ## Contributing
 

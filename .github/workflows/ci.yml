@@ -31,3 +31,7 @@ jobs:
             throw "Script is unexpectedly truncated."
           }
           Write-Host "Validation passed successfully."
+
+      - name: Test command helpers with harmless commands
+        shell: pwsh
+        run: ./tests/helpers.ps1

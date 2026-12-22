@@ -17,7 +17,7 @@ This project follows a strict **Safe-by-Default** and **Audit-First** philosophy
 
 1. **Zero External Binaries:** All operations are executed using native operating system binaries (`dism.exe`, `sfc.exe`, `reg.exe`, `bcdedit.exe`, `powershell.exe`). No third-party compiled executables, external DLLs, or obfuscated payloads are ever downloaded or executed.
 2. **Pre-Flight Snapshotting:** The framework prompts and initiates a Windows System Restore Point and full hive registry backup prior to applying system changes.
-3. **Atomic Key Backups (`SafeRegAdd`):** Before any registry key is written, its existing configuration is exported to `%TEMP%\W_Tweaks_Backups`.
+3. **Atomic Key Backups (`SafeRegAdd`):** Before any registry key is written, its existing configuration is exported to `Documents\W_Tweaks_Backups`.
 4. **Deterministic Audit Logging:** Every executed command, exit code, and modified value is written with UTC/local timestamps to an isolated log file in `%TEMP%`.
 5. **Reversibility:** Boot timer tweaks (BCDEdit) and core system modifications provide built-in restoration commands directly accessible via the management menu.
 

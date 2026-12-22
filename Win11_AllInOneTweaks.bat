@@ -21,7 +21,7 @@ mode con: cols=112 lines=40 >nul 2>&1
 set "AUTO=0"
 set "FORCE_AUTO=0"
 set "SCRIPT_DIR=%~dp0"
-set "BACKUP_DIR=%TEMP%\W_Tweaks_Backups"
+set "BACKUP_DIR=%USERPROFILE%\Documents\W_Tweaks_Backups"
 set "LOGFILE=%TEMP%\W_Tweaks_%RANDOM%_%RANDOM%.log"
 if not exist "%BACKUP_DIR%" md "%BACKUP_DIR%" >nul 2>&1
 
@@ -174,7 +174,7 @@ echo Stops services, renames caches, restarts services.
 call :ConfirmMode
 if "%AUTO%"=="0" (
     call :AskAndRun "Stop WU services (wuauserv, bits, cryptSvc, msiserver, appidsvc)" ^
-        "net stop wuauserv ^& net stop bits ^& net stop cryptSvc ^& net stop msiserver ^& net stop appidsvc"
+        "net stop wuauserv & net stop bits & net stop cryptSvc & net stop msiserver & net stop appidsvc"
 ) else (
     for %%S in (wuauserv bits cryptSvc msiserver appidsvc) do call :Run "net stop %%S"
 )
@@ -188,7 +188,7 @@ if exist "%SystemRoot%\System32\catroot2" (
 )
 if "%AUTO%"=="0" (
     call :AskAndRun "Start WU services (wuauserv, bits, cryptSvc, msiserver, appidsvc)" ^
-        "net start wuauserv ^& net start bits ^& net start cryptSvc ^& net start msiserver ^& net start appidsvc"
+        "net start wuauserv & net start bits & net start cryptSvc & net start msiserver & net start appidsvc"
 ) else (
     for %%S in (wuauserv bits cryptSvc msiserver appidsvc) do call :Run "net start %%S"
 )
@@ -205,12 +205,12 @@ echo ===========================================================================
 call :ConfirmMode
 if "%AUTO%"=="0" (
     call :AskAndRun "Re-register Microsoft Store" ^
-        "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage *WindowsStore* ^| ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register """"$($_.InstallLocation)\AppxManifest.xml""""}"""
+        "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage *WindowsStore* | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '\AppxManifest.xml')}"""
     call :AskAndRun "Re-register ALL apps for ALL users" ^
-        "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage -AllUsers ^| ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register """"$($_.InstallLocation)\AppxManifest.xml""""}"""
+        "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage -AllUsers | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '\AppxManifest.xml')}"""
 ) else (
-    call :Run "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage *WindowsStore* ^| ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register """"$($_.InstallLocation)\AppxManifest.xml""""}"""
-    call :Run "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage -AllUsers ^| ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register """"$($_.InstallLocation)\AppxManifest.xml""""}"""
+    call :Run "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage *WindowsStore* | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '\AppxManifest.xml')}"""
+    call :Run "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-AppxPackage -AllUsers | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '\AppxManifest.xml')}"""
 )
 echo [OK] Re-registration attempted.
 pause
@@ -443,7 +443,7 @@ call :AskAndRun "Disable Hibernation" "powercfg /h off"
 
 :: Ultimate Performance plan if available
 call :AskAndRun "Enable Ultimate Performance power plan" ^
-    "powercfg /duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 ^>nul 2^>^&1 ^& powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61"
+    "powercfg /duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 >nul 2>&1 & powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61"
 
 :: Optional: Disable IPv6 on all interfaces
 if "%AUTO%"=="0" (
@@ -470,7 +470,7 @@ if "%AUTO%"=="0" (
 
 :: Uninstall OneDrive
 call :AskAndRun "Uninstall OneDrive" ^
-    "taskkill /f /im OneDrive.exe ^>nul 2^>^&1 ^& if exist ""%SystemRoot%\SysWOW64\OneDriveSetup.exe"" (""%SystemRoot%\SysWOW64\OneDriveSetup.exe"" /uninstall) else if exist ""%SystemRoot%\System32\OneDriveSetup.exe"" (""%SystemRoot%\System32\OneDriveSetup.exe"" /uninstall)"
+    "taskkill /f /im OneDrive.exe >nul 2>&1 & if exist ""%SystemRoot%\SysWOW64\OneDriveSetup.exe"" (""%SystemRoot%\SysWOW64\OneDriveSetup.exe"" /uninstall) else if exist ""%SystemRoot%\System32\OneDriveSetup.exe"" (""%SystemRoot%\System32\OneDriveSetup.exe"" /uninstall)"
 
 :: Disable Notification Center
 call :SafeRegAdd "HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableNotificationCenter" REG_DWORD 1 "Disable Action Center (HKLM)"
@@ -519,7 +519,7 @@ call :AskAndRun "Remove '3D Objects' from This PC" ^
 call :SafeRegAdd "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\NonEnum" "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}" REG_DWORD 1 "Hide 'Network' in nav pane"
 
 call :AskAndRun "Hide OneDrive from Explorer nav pane" ^
-    "reg add ""HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}\ShellFolder"" /v Attributes /t REG_DWORD /d 0x00000000 /f ^& reg add ""HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}\ShellFolder"" /v ""System.IsPinnedToNameSpaceTree"" /t REG_DWORD /d 0 /f"
+    "reg add ""HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}\ShellFolder"" /v Attributes /t REG_DWORD /d 0x00000000 /f & reg add ""HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}\ShellFolder"" /v ""System.IsPinnedToNameSpaceTree"" /t REG_DWORD /d 0 /f"
 
 call :SafeRegAdd "HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting" "Disabled" REG_DWORD 1 "Disable Windows Error Reporting (policy)"
 call :SafeRegAdd "HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting"         "Disabled" REG_DWORD 1 "Disable Windows Error Reporting"
@@ -654,7 +654,9 @@ goto :EOF
 :: %1 = Description, %2 = Command
 setlocal EnableDelayedExpansion
 set "_desc=%~1"
+:: Callers double their quotes; undo that. Use !_cmd! below so that & and | stay text.
 set "_cmd=%~2"
+set "_cmd=!_cmd:""="!"
 echo.
 echo [TASK] %_desc%
 if "%AUTO%"=="1" (
@@ -665,9 +667,9 @@ if "%AUTO%"=="1" (
     set /p "_ok=Apply? (Y/N) > "
 )
 if /i not "!_ok!"=="Y" ( echo [SKIP] %_desc% & endlocal & goto :EOF )
-call :Log "EXEC: %_desc% -> %_cmd%"
-echo [RUN] %_cmd%
-cmd /s /c "%_cmd%" 1>>"%LOGFILE%" 2>>&1
+echo [!date! !time!] EXEC: !_desc! -^> !_cmd!>>"%LOGFILE%"
+echo [RUN] !_cmd!
+cmd /s /c "!_cmd!" 1>>"%LOGFILE%" 2>>&1
 if errorlevel 1 ( echo [WARN] Command failed. See log. & call :Log "FAIL: %_desc%" ) else ( echo [OK] Done. & call :Log "OK: %_desc%" )
 endlocal
 goto :EOF
@@ -676,11 +678,12 @@ goto :EOF
 :: %1 = Command line (silent + logged)
 setlocal EnableDelayedExpansion
 set "_cmd=%~1"
+set "_cmd=!_cmd:""="!"
 echo.
-echo [RUN] %_cmd%
-call :Log "EXEC: %_cmd%"
-cmd /s /c "%_cmd%" 1>>"%LOGFILE%" 2>>&1
-if errorlevel 1 ( echo [WARN] Command failed. See log. & call :Log "FAIL: %_cmd%" ) else ( echo [OK] Done. & call :Log "OK: %_cmd%" )
+echo [RUN] !_cmd!
+echo [!date! !time!] EXEC: !_cmd!>>"%LOGFILE%"
+cmd /s /c "!_cmd!" 1>>"%LOGFILE%" 2>>&1
+if errorlevel 1 ( echo [WARN] Command failed. See log. & call :Log "FAIL" ) else ( echo [OK] Done. & call :Log "OK" )
 endlocal
 goto :EOF
 
