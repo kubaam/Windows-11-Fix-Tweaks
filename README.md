@@ -5,7 +5,6 @@ One batch file that repairs, tweaks, debloats and hardens Windows 10 and 11 from
 [![License: MIT](https://img.shields.io/github/license/kubaam/Windows-11-Fix-Tweaks)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/kubaam/Windows-11-Fix-Tweaks)](https://github.com/kubaam/Windows-11-Fix-Tweaks/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/kubaam/Windows-11-Fix-Tweaks)](https://github.com/kubaam/Windows-11-Fix-Tweaks/releases/latest)
-[![CI](https://github.com/kubaam/Windows-11-Fix-Tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/kubaam/Windows-11-Fix-Tweaks/actions/workflows/ci.yml)
 
 It runs system file repair (DISM and SFC), resets Windows Update, turns off telemetry and Start menu web search, and removes preinstalled apps. It uses only tools that ship with Windows and writes a log of what it ran.
 
